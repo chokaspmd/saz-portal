@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project 26.001 — SAZ Wheel Stop Shed Conversion | Chokas PMD</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', -apple-system, sans-serif; color: #333; background: #f5f5f5; }
+
+  :root {
+    --navy: #1B3A5C;
+    --dark-navy: #0D1F33;
+    --accent-blue: #2E75B6;
+    --teal: #0EA5C2;
+    --cyan: #22D3EE;
+    --light-bg: #F0F6FA;
+    --card-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --card-hover: 0 4px 16px rgba(0,0,0,0.12);
+    --green: #10B981;
+    --amber: #F59E0B;
+  }
+
+  /* ── SP CHROME ── */
+  .sp-chrome {
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 8px 60px;
+    display: flex; align-items: center; gap: 24px;
+    font-size: 13px; color: #666;
+  }
+  .sp-nav { display: flex; gap: 20px; }
+  .sp-nav a { color: var(--accent-blue); text-decoration: none; font-weight: 500; }
+  .sp-nav a:hover { text-decoration: underline; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--dark-navy) 0%, var(--navy) 50%, var(--accent-blue) 100%);
+    color: #fff; padding: 40px 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; top: -50%; right: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(14,165,194,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-top {
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 24px; position: relative; z-index: 1;
+  }
+  /* Pure CSS logo dots */
+  .logo-dots {
+    width: 56px; height: 56px;
+    display: grid;
+    grid-template-columns: repeat(5, 9px);
+    grid-template-rows: repeat(5, 9px);
+    gap: 3px;
+  }
+  .logo-dots span { border-radius: 50%; display: block; }
+  .ld1 { background: #2E75B6; }
+  .ld2 { background: #1a8aad; }
+  .ld3 { background: #0EA5C2; }
+  .ld4 { background: #15b8cc; }
+  .ld5 { background: #22D3EE; }
+
+  .logo-text { font-size: 26px; font-weight: 300; letter-spacing: 6px; text-transform: uppercase; }
+  .logo-sub { font-size: 11px; font-weight: 400; letter-spacing: 2px; opacity: 0.7; margin-top: 2px; }
+
+  .project-id {
+    font-size: 13px; font-weight: 500;
+    background: rgba(255,255,255,0.15);
+    display: inline-block; padding: 4px 12px;
+    border-radius: 4px; margin-bottom: 12px;
+    letter-spacing: 1px; position: relative; z-index: 1;
+  }
+  .hero h1 { font-size: 30px; font-weight: 600; margin-bottom: 8px; position: relative; z-index: 1; }
+  .hero p { font-size: 15px; opacity: 0.82; max-width: 680px; line-height: 1.6; position: relative; z-index: 1; }
+
+  /* ── STATUS BANNER ── */
+  .status-banner {
+    background: #fff;
+    border-left: 4px solid var(--teal);
+    padding: 16px 60px;
+    display: flex; align-items: center; gap: 40px; flex-wrap: wrap;
+    box-shadow: var(--card-shadow);
+  }
+  .status-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 2px; }
+  .status-value { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .status-badge {
+    background: #E8F5E9; color: #2E7D32;
+    padding: 3px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 600;
+  }
+
+  /* ── MAIN ── */
+  .main { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+  .section-title {
+    font-size: 19px; font-weight: 600; color: var(--navy);
+    margin-bottom: 24px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--light-bg);
+  }
+
+  /* ── WORKFLOW PHASES ── */
+  .workflow-section { margin-bottom: 48px; }
+  .phases { display: flex; gap: 0; align-items: stretch; }
+  .phase-card {
+    flex: 1; background: #fff; border-radius: 8px; padding: 24px 20px;
+    position: relative; box-shadow: var(--card-shadow);
+    border-top: 3px solid transparent; margin-right: 32px;
+  }
+  .phase-card:last-child { margin-right: 0; }
+  .phase-card:nth-child(1) { border-top-color: var(--accent-blue); }
+  .phase-card:nth-child(2) { border-top-color: var(--teal); }
+  .phase-card:nth-child(3) { border-top-color: var(--amber); }
+  .phase-card:nth-child(4) { border-top-color: var(--green); }
+  .phase-card:not(:last-child)::after {
+    content: '›'; position: absolute; right: -24px; top: 50%;
+    transform: translateY(-50%); font-size: 24px; color: #bbb; font-weight: 700;
+  }
+  .phase-num {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;
+  }
+  .phase-card:nth-child(1) .phase-num { color: var(--accent-blue); }
+  .phase-card:nth-child(2) .phase-num { color: var(--teal); }
+  .phase-card:nth-child(3) .phase-num { color: var(--amber); }
+  .phase-card:nth-child(4) .phase-num { color: var(--green); }
+  .phase-name { font-size: 17px; font-weight: 600; color: var(--dark-navy); margin-bottom: 10px; }
+  .phase-items { list-style: none; font-size: 13px; color: #555; line-height: 1.8; }
+  .phase-items li::before { content: '•'; color: var(--accent-blue); margin-right: 6px; }
+  .phase-tag {
+    display: inline-block; margin-top: 12px;
+    font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;
+  }
+  .tag-internal { background: #FEF3C7; color: #92400E; }
+  .tag-client { background: #DBEAFE; color: #1E40AF; }
+  .tag-active { background: #D1FAE5; color: #065F46; }
+
+  /* ── CONSTRUCTION PHASES ── */
+  .constr-section { margin-bottom: 48px; }
+  .phases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cphase-card {
+    background: #fff; border-radius: 8px; padding: 16px 18px;
+    box-shadow: var(--card-shadow);
+    display: flex; align-items: center; gap: 14px;
+    border-left: 4px solid var(--light-bg);
+  }
+  .cphase-card.done { border-left-color: var(--green); background: #F0FDF4; }
+  .cphase-card.active { border-left-color: var(--teal); background: #EFF6FF; }
+  .cphase-card.pending { opacity: 0.6; }
+  .cphase-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .cphase-card.done .cphase-dot { background: var(--green); }
+  .cphase-card.active .cphase-dot { background: var(--teal); box-shadow: 0 0 0 3px rgba(14,165,194,0.25); }
+  .cphase-card.pending .cphase-dot { background: #CBD5E1; }
+  .cphase-info { flex: 1; }
+  .cphase-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #888; }
+  .cphase-name { font-size: 13px; font-weight: 600; color: var(--dark-navy); }
+  .cphase-card.done .cphase-name { color: #166534; }
+  .cphase-card.active .cphase-name { color: var(--navy); }
+  .cphase-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 10px; flex-shrink: 0; text-transform: uppercase;
+  }
+  .cphase-card.done .cphase-tag { background: #DCFCE7; color: #166534; }
+  .cphase-card.active .cphase-tag { background: #DBEAFE; color: #1D4ED8; }
+
+  /* ── DOCUMENT GRID ── */
+  .doc-section { margin-bottom: 48px; }
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .doc-card {
+    background: #fff; border-radius: 8px; padding: 24px;
+    box-shadow: var(--card-shadow);
+    border-top: 3px solid var(--accent-blue);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .doc-card:hover { box-shadow: var(--card-hover); transform: translateY(-2px); }
+  .doc-card:nth-child(2) { border-top-color: var(--teal); }
+  .doc-card:nth-child(3) { border-top-color: #6366F1; }
+  .doc-card:nth-child(4) { border-top-color: var(--amber); }
+  .doc-card:nth-child(5) { border-top-color: var(--green); }
+  .doc-card:nth-child(6) { border-top-color: #EF4444; }
+  .doc-card:nth-child(7) { border-top-color: #8B5CF6; }
+  .doc-icon { font-size: 28px; margin-bottom: 12px; }
+  .doc-name { font-size: 15px; font-weight: 600; color: var(--dark-navy); margin-bottom: 6px; }
+  .doc-desc { font-size: 13px; color: #777; line-height: 1.5; }
+  .doc-count { margin-top: 10px; font-size: 12px; color: var(--accent-blue); font-weight: 600; }
+
+  /* CSS-only expand: hidden checkbox + label */
+  .doc-toggle { display: none; }
+  .doc-expand-label {
+    display: block; cursor: pointer;
+    margin-top: 10px; font-size: 11px; font-weight: 600;
+    color: var(--accent-blue); text-align: right;
+  }
+  .doc-expand-label::after { content: '▼ Show files'; }
+  .doc-toggle:checked ~ .doc-expand-label::after { content: '▲ Hide files'; }
+  .doc-file-list {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.3s ease;
+    border-top: 0px solid transparent;
+    margin-top: 0;
+  }
+  .doc-toggle:checked ~ .doc-file-list {
+    max-height: 500px;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .doc-file-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0; border-bottom: 1px solid #f8f8f8;
+    text-decoration: none; color: #333; font-size: 12px;
+  }
+  .doc-file-item:last-child { border-bottom: none; }
+  .doc-file-item:hover .doc-file-name { text-decoration: underline; color: var(--accent-blue); }
+  .doc-file-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 5px;
+    border-radius: 3px; text-transform: uppercase; flex-shrink: 0;
+  }
+  .badge-pdf { background: #FEE2E2; color: #991B1B; }
+  .badge-html { background: #DBEAFE; color: #1E40AF; }
+  .badge-img { background: #FDF4FF; color: #6B21A8; }
+  .doc-file-name { flex: 1; }
+  .doc-file-date { font-size: 10px; color: #aaa; flex-shrink: 0; }
+  .doc-file-empty { font-size: 12px; color: #bbb; font-style: italic; padding: 4px 0; }
+
+  /* ── GANTT (pure HTML/CSS) ── */
+  .timeline-section { margin-bottom: 48px; }
+  .timeline-card {
+    background: #fff; border-radius: 8px;
+    box-shadow: var(--card-shadow); overflow: hidden;
+  }
+  .gantt-duration-bar {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    background: var(--light-bg);
+    padding: 16px 24px;
+  }
+  .gantt-duration-bar .di { display: flex; flex-direction: column; gap: 2px; }
+  .gantt-duration-bar .dl { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #888; font-weight: 600; }
+  .gantt-duration-bar .dv { font-size: 14px; font-weight: 700; color: var(--navy); }
+  .gantt-duration-bar .dv.green { color: var(--green); }
+  .gantt-duration-bar .dv.amber { color: var(--amber); }
+
+  .gantt-area { padding: 20px 24px; overflow-x: auto; }
+  .gantt-months {
+    display: flex; position: relative;
+    border-bottom: 1px solid #e8e8e8;
+    margin-bottom: 8px; padding-bottom: 6px;
+    margin-left: 190px; height: 18px;
+  }
+  .gantt-month {
+    position: absolute; font-size: 10px; font-weight: 600;
+    color: #999; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .gantt-row { display: flex; align-items: center; margin-bottom: 6px; }
+  .gantt-label {
+    width: 190px; min-width: 190px;
+    font-size: 11px; font-weight: 600; color: #555;
+    padding-right: 12px; text-align: right;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .gantt-track {
+    flex: 1; height: 26px; position: relative;
+    background: #f8f8f8; border-radius: 4px;
+  }
+  .gantt-bar {
+    position: absolute; height: 22px; top: 2px;
+    border-radius: 3px;
+    display: flex; align-items: center;
+    padding: 0 8px;
+    font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.95);
+    overflow: hidden; white-space: nowrap;
+  }
+  /* Today marker */
+  .gantt-today-line {
+    position: absolute; top: 0; bottom: 0; width: 2px;
+    background: #EF4444; z-index: 5; border-radius: 1px;
+    /* Mar 25 = day 51 of 169 = 30.2% */
+    left: 30.2%;
+  }
+  .gantt-today-label {
+    position: absolute; top: -2px; font-size: 9px; font-weight: 700;
+    color: #EF4444; white-space: nowrap;
+    left: 30.2%; transform: translateX(-50%);
+  }
+
+  .gantt-legend {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding: 14px 24px; border-top: 1px solid #f0f0f0;
+  }
+  .gantt-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #555; }
+  .gantt-legend-dot { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── ACTIVITY ── */
+  .activity-section { margin-bottom: 48px; }
+  .activity-list { background: #fff; border-radius: 8px; box-shadow: var(--card-shadow); overflow: hidden; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 16px 24px; border-bottom: 1px solid #f0f0f0;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+  .dot-blue { background: var(--accent-blue); }
+  .activity-text { font-size: 14px; color: #444; flex: 1; line-height: 1.5; }
+  .activity-text strong { color: var(--dark-navy); }
+  .activity-time { font-size: 12px; color: #999; white-space: nowrap; }
+
+  /* ── FOOTER ── */
+  .contact-bar {
+    background: var(--dark-navy); color: #fff;
+    padding: 32px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .contact-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .contact-info p { font-size: 13px; opacity: 0.7; line-height: 1.6; }
+  .contact-team { display: flex; gap: 24px; }
+  .team-member { display: flex; align-items: center; gap: 10px; }
+  .team-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: white; flex-shrink: 0;
+  }
+  .team-name { color: #fff; font-size: 13px; font-weight: 600; }
+  .team-role { color: rgba(255,255,255,0.5); font-size: 11px; }
+
+  @media (max-width: 900px) {
+    .hero { padding: 28px 20px; }
+    .status-banner { padding: 14px 20px; gap: 20px; }
+    .phases { flex-direction: column; }
+    .phase-card { margin-right: 0; margin-bottom: 32px; }
+    .phase-card:not(:last-child)::after { content: none; }
+    .phases-grid { grid-template-columns: 1fr 1fr; }
+    .contact-bar { flex-direction: column; gap: 24px; padding: 28px 20px; }
+    .sp-chrome { padding: 8px 20px; }
+  }
+  @media (max-width: 640px) {
+    .phases-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SP Chrome -->
+<div class="sp-chrome">
+  <div class="sp-nav">
+    <a href="#">Home</a>
+    <a href="#documents">Documents</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#activity">Updates</a>
+  </div>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-top">
+    <div class="logo-dots">
+      <span class="ld1"></span><span class="ld1"></span><span class="ld1"></span><span class="ld1"></span><span class="ld1"></span>
+      <span class="ld2"></span><span class="ld2"></span><span class="ld2"></span><span class="ld2"></span><span class="ld2"></span>
+      <span class="ld3"></span><span class="ld3"></span><span class="ld3"></span><span class="ld3"></span><span class="ld3"></span>
+      <span class="ld4"></span><span class="ld4"></span><span class="ld4"></span><span class="ld4"></span><span class="ld4"></span>
+      <span class="ld5"></span><span class="ld5"></span><span class="ld5"></span><span class="ld5"></span><span class="ld5"></span>
+    </div>
+    <div>
+      <div class="logo-text">CHOKAS</div>
+      <div class="logo-sub">Program Management &amp; Development Group</div>
+    </div>
+  </div>
+  <div class="project-id">PROJECT 26.001</div>
+  <h1>SAZ — Wheel Stop Shed Conversion</h1>
+  <p>Grand Prairie, TX — Client portal for Stripe-A-Zone. Track construction progress, view approved project documents, and review milestone updates in real time.</p>
+</div>
+
+<!-- Status Banner -->
+<div class="status-banner">
+  <div>
+    <div class="status-label">Current Phase</div>
+    <div class="status-value">Phase 4: Structural Steel</div>
+  </div>
+  <div>
+    <div class="status-label">Status</div>
+    <span class="status-badge">On Track</span>
+  </div>
+  <div>
+    <div class="status-label">Client</div>
+    <div class="status-value">David Sargent — Stripe-A-Zone</div>
+  </div>
+  <div>
+    <div class="status-label">Est. Completion</div>
+    <div class="status-value">July 21, 2026</div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Workflow -->
+  <div class="workflow-section">
+    <div class="section-title">Project Delivery Workflow</div>
+    <div class="phases">
+      <div class="phase-card">
+        <div class="phase-num">Stage 1</div>
+        <div class="phase-name">Pre-Sales</div>
+        <ul class="phase-items">
+          <li>Scope assessment</li>
+          <li>Budget estimation</li>
+          <li>Client proposal</li>
+        </ul>
+        <span class="phase-tag tag-internal">&#10003; Complete</span>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">Stage 2</div>
+        <div class="phase-name">Onboarding</div>
+        <ul class="phase-items">
+          <li>Contract execution</li>
+          <li>Kick-off meeting</li>
+          <li>Document collection</li>
+        </ul>
+        <span class="phase-tag tag-internal">&#10003; Complete</span>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">Stage 3</div>
+        <div class="phase-name">Delivery</div>
+        <ul class="phase-items">
+          <li>Construction phases 1–9</li>
+          <li>Milestone approvals</li>
+          <li>Progress updates</li>
+        </ul>
+        <span class="phase-tag tag-active">&#9679; In Progress</span>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">Stage 4</div>
+        <div class="phase-name">Close-Out</div>
+        <ul class="phase-items">
+          <li>Final inspection</li>
+          <li>Certificate of Occupancy</li>
+          <li>Project handoff</li>
+        </ul>
+        <span class="phase-tag tag-client">Pending — July 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Construction Phases -->
+  <div class="constr-section">
+    <div class="section-title">Construction Phases</div>
+    <div class="phases-grid">
+      <div class="cphase-card done">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 1</div><div class="cphase-name">Pre-Construction</div></div>
+        <span class="cphase-tag">Done</span>
+      </div>
+      <div class="cphase-card done">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 2</div><div class="cphase-name">Demo &amp; Site Prep</div></div>
+        <span class="cphase-tag">Done</span>
+      </div>
+      <div class="cphase-card done">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 3</div><div class="cphase-name">Foundation &amp; Concrete</div></div>
+        <span class="cphase-tag">Done</span>
+      </div>
+      <div class="cphase-card active">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 4</div><div class="cphase-name">Structural Steel</div></div>
+        <span class="cphase-tag">Active</span>
+      </div>
+      <div class="cphase-card pending">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 5</div><div class="cphase-name">Exterior &amp; Framing</div></div>
+      </div>
+      <div class="cphase-card pending">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 6</div><div class="cphase-name">MEP Rough-In</div></div>
+      </div>
+      <div class="cphase-card pending">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 7</div><div class="cphase-name">Inspections</div></div>
+      </div>
+      <div class="cphase-card pending">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 8</div><div class="cphase-name">Interior Finish</div></div>
+      </div>
+      <div class="cphase-card pending">
+        <div class="cphase-dot"></div>
+        <div class="cphase-info"><div class="cphase-num">Phase 9</div><div class="cphase-name">Closeout &amp; Punch List</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Documents -->
+  <div class="doc-section" id="documents">
+    <div class="section-title">Project Documents <span style="font-size:13px;font-weight:400;color:#888;">— click to expand</span></div>
+    <div class="doc-grid">
+
+      <!-- Architectural -->
+      <div class="doc-card">
+        <div class="doc-icon">&#128208;</div>
+        <div class="doc-name">Architectural Drawings</div>
+        <div class="doc-desc">Plans, elevations, and architectural details</div>
+        <div class="doc-count">4 documents</div>
+        <input type="checkbox" class="doc-toggle" id="doc1">
+        <label class="doc-expand-label" for="doc1"></label>
+        <div class="doc-file-list">
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-pdf">PDF</span>
+            <span class="doc-file-name">2026.01.30 Review Drawings</span>
+            <span class="doc-file-date">Jan 30</span>
+          </a>
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-pdf">PDF</span>
+            <span class="doc-file-name">A-1.02 Floor Plan</span>
+            <span class="doc-file-date">Feb 2026</span>
+          </a>
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-pdf">PDF</span>
+            <span class="doc-file-name">A-2.02 Elevations</span>
+            <span class="doc-file-date">Feb 2026</span>
+          </a>
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-img">IMG</span>
+            <span class="doc-file-name">3D Renderings</span>
+            <span class="doc-file-date">Mar 2026</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Mechanical -->
+      <div class="doc-card">
+        <div class="doc-icon">&#9881;&#65039;</div>
+        <div class="doc-name">Mechanical Plans</div>
+        <div class="doc-desc">HVAC designs and specifications</div>
+        <div class="doc-count">Coming soon</div>
+        <input type="checkbox" class="doc-toggle" id="doc2">
+        <label class="doc-expand-label" for="doc2"></label>
+        <div class="doc-file-list">
+          <div class="doc-file-empty">No documents uploaded yet</div>
+        </div>
+      </div>
+
+      <!-- Engineering -->
+      <div class="doc-card">
+        <div class="doc-icon">&#128295;</div>
+        <div class="doc-name">Engineering &amp; Plumbing</div>
+        <div class="doc-desc">Structural and plumbing calculations</div>
+        <div class="doc-count">3 documents</div>
+        <input type="checkbox" class="doc-toggle" id="doc3">
+        <label class="doc-expand-label" for="doc3"></label>
+        <div class="doc-file-list">
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-pdf">PDF</span>
+            <span class="doc-file-name">Foundation &amp; Framing Plans — STAMPED</span>
+            <span class="doc-file-date">Mar 6</span>
+          </a>
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-pdf">PDF</span>
+            <span class="doc-file-name">Preliminary Drawings: SK-2, SK-6, SK-7</span>
+            <span class="doc-file-date">Feb 27</span>
+          </a>
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-pdf">PDF</span>
+            <span class="doc-file-name">Survey &amp; Topo — WHEEL-STOP-TOPO</span>
+            <span class="doc-file-date">Feb 2026</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Permits -->
+      <div class="doc-card">
+        <div class="doc-icon">&#128203;</div>
+        <div class="doc-name">Permits &amp; Compliance</div>
+        <div class="doc-desc">City permits, inspections, compliance forms</div>
+        <div class="doc-count">1 document</div>
+        <input type="checkbox" class="doc-toggle" id="doc4">
+        <label class="doc-expand-label" for="doc4"></label>
+        <div class="doc-file-list">
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-pdf">PDF</span>
+            <span class="doc-file-name">Asbestos Form A — Signed</span>
+            <span class="doc-file-date">Feb 2026</span>
+          </a>
+          <div class="doc-file-empty">Building permit — in process</div>
+        </div>
+      </div>
+
+      <!-- Approved Set -->
+      <div class="doc-card">
+        <div class="doc-icon">&#10004;</div>
+        <div class="doc-name">Approved Documents</div>
+        <div class="doc-desc">Final stamped and approved construction documents</div>
+        <div class="doc-count">1 document</div>
+        <input type="checkbox" class="doc-toggle" id="doc5">
+        <label class="doc-expand-label" for="doc5"></label>
+        <div class="doc-file-list">
+          <a class="doc-file-item" href="#" target="_blank">
+            <span class="doc-file-badge badge-pdf">PDF</span>
+            <span class="doc-file-name">Foundation &amp; Framing Plans — STAMPED</span>
+            <span class="doc-file-date">Mar 6</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Schedule -->
+      <div class="doc-card">
+        <div class="doc-icon">&#128197;</div>
+        <div class="doc-name">Gantt Charts &amp; Timelines</div>
+        <div class="doc-desc">Project schedule and construction timeline</div>
+        <div class="doc-count">1 document</div>
+        <input type="checkbox" class="doc-toggle" id="doc6">
+        <label class="doc-expand-label" for="doc6"></label>
+        <div class="doc-file-list">
+          <a class="doc-file-item" href="https://netorg549133.sharepoint.com/sites/SAZ-WheelStopShedConversion/Shared%20Documents/gantt-chart-edit5.html" target="_blank">
+            <span class="doc-file-badge badge-html">HTML</span>
+            <span class="doc-file-name">gantt-chart-edit5.html (Interactive Timeline)</span>
+            <span class="doc-file-date">Mar 23</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Photos -->
+      <div class="doc-card">
+        <div class="doc-icon">&#128247;</div>
+        <div class="doc-name">Photos &amp; Progress</div>
+        <div class="doc-desc">Site photos and construction progress updates</div>
+        <div class="doc-count">Coming soon</div>
+        <input type="checkbox" class="doc-toggle" id="doc7">
+        <label class="doc-expand-label" for="doc7"></label>
+        <div class="doc-file-list">
+          <div class="doc-file-empty">Photos will be added as construction progresses</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Timeline / Inline Gantt -->
+  <div class="timeline-section" id="timeline">
+    <div class="section-title">Construction Timeline</div>
+    <div class="timeline-card">
+
+      <!-- Duration summary -->
+      <div class="gantt-duration-bar">
+        <div class="di">
+          <span class="dl">Project Start</span>
+          <span class="dv">Monday, February 2, 2026</span>
+        </div>
+        <div class="di">
+          <span class="dl">Est. Completion</span>
+          <span class="dv amber">Tuesday, July 21, 2026</span>
+        </div>
+        <div class="di">
+          <span class="dl">Duration</span>
+          <span class="dv">121 business days</span>
+        </div>
+        <div class="di">
+          <span class="dl">Calendar</span>
+          <span class="dv">~25 weeks / 169 days</span>
+        </div>
+        <div class="di">
+          <span class="dl">Status</span>
+          <span class="dv green">On Track</span>
+        </div>
+      </div>
+
+      <!-- Pure HTML Gantt Chart -->
+      <div class="gantt-area" style="position:relative;">
+
+        <!-- Today label (above months) -->
+        <div class="gantt-today-label">&#9660; Today</div>
+
+        <!-- Month labels:  Feb=0%, Mar=16.6%, Apr=34.3%, May=52.1%, Jun=69.2%, Jul=87.6% -->
+        <div class="gantt-months">
+          <span class="gantt-month" style="left:0%">Feb</span>
+          <span class="gantt-month" style="left:16.6%">Mar</span>
+          <span class="gantt-month" style="left:34.3%">Apr</span>
+          <span class="gantt-month" style="left:52.1%">May</span>
+          <span class="gantt-month" style="left:69.2%">Jun</span>
+          <span class="gantt-month" style="left:87.6%">Jul</span>
+        </div>
+
+        <!-- Phase bars: left% and width% calculated from Feb 2 – Jul 21 (169 days) -->
+        <!-- P1: Feb 2–Mar 30 = days 0–56, 0%–33.1% -->
+        <div class="gantt-row">
+          <div class="gantt-label">P1: Pre-Construction</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:0%;width:33.1%;background:#6B8EAE;">P1</div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+        <!-- P2: Mar 30–Apr 13 = days 56–70, 33.1%–41.4% -->
+        <div class="gantt-row">
+          <div class="gantt-label">P2: Site Work &amp; Foundation</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:33.1%;width:8.3%;background:#8B7355;">P2</div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+        <!-- P3: Apr 13–May 27 = days 70–114, 41.4%–67.5% -->
+        <div class="gantt-row">
+          <div class="gantt-label">P3: Exterior Structure</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:41.4%;width:26.1%;background:#7A9E7E;">P3</div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+        <!-- P4: May 11–May 13 = days 98–100, 58.0%–59.2% (min 3%) -->
+        <div class="gantt-row">
+          <div class="gantt-label">P4: Electrical Service</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:58.0%;width:3%;background:#9B8EC4;">P4</div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+        <!-- P5: May 11–May 22 = days 98–109, 58.0%–64.5% -->
+        <div class="gantt-row">
+          <div class="gantt-label">P5: Interior Demo &amp; Frame</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:58.0%;width:6.5%;background:#C4956A;">P5</div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+        <!-- P6: May 18–Jun 8 = days 105–126, 62.1%–74.6% -->
+        <div class="gantt-row">
+          <div class="gantt-label">P6: MEP Rough-Ins</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:62.1%;width:12.5%;background:#6BA3A0;">P6</div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+        <!-- P7: Jun 8–Jun 11 = days 126–129, 74.6%–76.3% (min 3%) -->
+        <div class="gantt-row">
+          <div class="gantt-label">P7: Inspections</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:74.6%;width:3%;background:#B8860B;">P7</div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+        <!-- P8: Jun 11–Jul 14 = days 129–162, 76.3%–95.9% -->
+        <div class="gantt-row">
+          <div class="gantt-label">P8: Interior Finish</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:76.3%;width:19.6%;background:#8FBC8F;">P8</div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+        <!-- P9: Jul 14–Jul 21 = days 162–169, 95.9%–100% -->
+        <div class="gantt-row">
+          <div class="gantt-label">P9: Closeout</div>
+          <div class="gantt-track">
+            <div class="gantt-bar" style="left:95.9%;width:4.1%;background:#CD853F;"></div>
+            <div class="gantt-today-line"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Legend -->
+      <div class="gantt-legend">
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#6B8EAE"></div>Pre-Construction</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#8B7355"></div>Site Work</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#7A9E7E"></div>Exterior Structure</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#9B8EC4"></div>Electrical</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#C4956A"></div>Int. Demo</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#6BA3A0"></div>MEP Rough-Ins</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#B8860B"></div>Inspections</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#8FBC8F"></div>Interior Finish</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#CD853F"></div>Closeout</div>
+        <div class="gantt-legend-item"><div class="gantt-legend-dot" style="background:#EF4444"></div>Today</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Activity -->
+  <div class="activity-section" id="activity">
+    <div class="section-title">Recent Activity</div>
+    <div class="activity-list">
+      <div class="activity-item">
+        <div class="activity-dot dot-green"></div>
+        <div class="activity-text"><strong>Foundation &amp; Framing Plans — Stamped</strong> approved and uploaded</div>
+        <div class="activity-time">Mar 6, 2026</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot dot-green"></div>
+        <div class="activity-text"><strong>Phase 3 (Foundation &amp; Concrete)</strong> completed on schedule</div>
+        <div class="activity-time">Mar 2026</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot dot-blue"></div>
+        <div class="activity-text"><strong>Phase 4 (Structural Steel)</strong> now underway — steel erection in progress</div>
+        <div class="activity-time">Mar 2026</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot dot-green"></div>
+        <div class="activity-text"><strong>Asbestos Form A</strong> signed and filed</div>
+        <div class="activity-time">Feb 2026</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot dot-green"></div>
+        <div class="activity-text"><strong>Project portal launched</strong> — client access enabled for Stripe-A-Zone</div>
+        <div class="activity-time">Feb 9, 2026</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot dot-amber"></div>
+        <div class="activity-text"><strong>Building permit</strong> in process with city of Grand Prairie</div>
+        <div class="activity-time">Pending</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="contact-bar">
+  <div class="contact-info">
+    <h3>Chokas PMD Group LLC</h3>
+    <p>101 NW 8th Street, Grand Prairie, TX 75050<br>
+    Program Manager: Angelo Chokas &nbsp;|&nbsp; Coordinator: Noemi &nbsp;|&nbsp; Office: Belinda</p>
+  </div>
+  <div class="contact-team">
+    <div class="team-member">
+      <div class="team-avatar" style="background:#0EA5C2">AC</div>
+      <div>
+        <div class="team-name">Angelo Chokas</div>
+        <div class="team-role">Program Manager</div>
+      </div>
+    </div>
+    <div class="team-member">
+      <div class="team-avatar" style="background:#7C3AED">NR</div>
+      <div>
+        <div class="team-name">Noemi</div>
+        <div class="team-role">Project Coordinator</div>
+      </div>
+    </div>
+    <div class="team-member">
+      <div class="team-avatar" style="background:#2E75B6">BC</div>
+      <div>
+        <div class="team-name">Belinda</div>
+        <div class="team-role">Office Manager</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
